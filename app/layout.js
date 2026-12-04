@@ -1,33 +1,27 @@
-import { Playfair_Display, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ConvexClientProvider } from "@/components/ConvexClientProvider";
 
-const playfair = Playfair_Display({
+const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-serif",
+  variable: "--font-geist",
 });
 
-const jetbrains = JetBrains_Mono({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  variable: "--font-mono",
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-geist-mono",
 });
 
 export const metadata = {
   title: "Asharib Hashmi | Full-Stack Developer",
   description:
-    "Portfolio of Asharib Hashmi, a Lahore-based Full-Stack Web Developer specializing in high-performance web applications and modern UI/UX principles.",
+    "Asharib Hashmi is a full-stack developer in Lahore building fast websites and web apps with Next.js, React and Convex.",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${playfair.variable} ${jetbrains.variable} ${plusJakarta.variable}`}>
-      <body className="antialiased selection:bg-white selection:text-black">
-        <div className="grain-overlay" />
+    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
+      <body className="antialiased">
         <ConvexClientProvider>{children}</ConvexClientProvider>
       </body>
     </html>
