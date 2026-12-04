@@ -1,13 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { profile, projects, skills } from "@/lib/content";
+import { about, blinked, clients, contact, moxel, sprocket, surf, trading, wenote } from "@/lib/work";
+
+// A real terminal: every command does something on this page.
+const PROJECTS = [
+  { slug: "moxel", title: moxel.name, kind: "My analytics product", href: moxel.links[0].href },
+  { slug: "sprocket", title: sprocket.name, kind: "GPU reel renderer", href: sprocket.links[0].href },
+  { slug: "blinked", title: blinked.name, kind: blinked.kind, href: blinked.links[0].href },
+  { slug: "bots", title: "Crypto bots", kind: "Forecasting models", href: trading.links[0].href },
+  { slug: "surf", title: surf.name, kind: surf.kind, href: null },
+  { slug: "wenote", title: wenote.name, kind: "Final year project", href: wenote.links[0].href },
+  ...clients.map((c) => ({ slug: c.id, title: c.name, kind: c.where, href: c.href })),
+];
 
 const COMMANDS = {
   help: "List commands",
   about: "Who I am",
   projects: "List my work",
-  open: "Open a project, e.g. open 2 or open todin",
+  open: "Open one, e.g. open 1 or open sprocket",
   stack: "Tools I use",
   contact: "How to reach me",
   email: "Copy my email address",
@@ -17,29 +28,27 @@ const COMMANDS = {
 
 const SUGGESTIONS = ["projects", "open 1", "stack", "email", "hire"];
 
+function Cmd({ children }) {
+  return <span className="text-code-accent">{children}</span>;
+}
+
 const welcome = [
   {
     type: "out",
     body: (
       <>
-        This terminal works. Type <Cmd>help</Cmd> or tap a command below.
+        Type <Cmd>help</Cmd>, or tap a command below.
       </>
     ),
   },
 ];
 
-function Cmd({ children }) {
-  return <span className="text-[var(--term-accent)]">{children}</span>;
-}
-
 function findProject(arg) {
   if (!arg) return null;
   const n = Number(arg);
-  if (Number.isInteger(n) && n >= 1 && n <= projects.length) return projects[n - 1];
+  if (Number.isInteger(n) && n >= 1 && n <= PROJECTS.length) return PROJECTS[n - 1];
   const q = arg.toLowerCase();
-  return projects.find(
-    (p) => p.slug.startsWith(q) || p.title.toLowerCase().startsWith(q),
-  );
+  return PROJECTS.find((p) => p.slug.startsWith(q) || p.title.toLowerCase().startsWith(q));
 }
 
 function focusContactForm() {
@@ -47,8 +56,13 @@ function focusContactForm() {
   if (!section) return;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   section.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-  setTimeout(() => document.getElementById("contact-name")?.focus({ preventScroll: true }), reduce ? 0 : 500);
+  setTimeout(
+    () => document.getElementById("contact-name")?.focus({ preventScroll: true }),
+    reduce ? 0 : 600,
+  );
 }
+
+const linkClass = "underline-offset-2 hover:underline";
 
 function run(raw) {
   const [name, ...rest] = raw.trim().split(/\s+/);
@@ -63,11 +77,11 @@ function run(raw) {
         {
           type: "out",
           body: (
-            <div className="grid grid-cols-[6rem_1fr] gap-x-3">
+            <div className="grid grid-cols-[5.5rem_1fr] gap-x-3">
               {Object.entries(COMMANDS).map(([c, d]) => (
                 <div key={c} className="contents">
                   <Cmd>{c}</Cmd>
-                  <span className="text-[var(--term-muted)]">{d}</span>
+                  <span className="text-code-muted">{d}</span>
                 </div>
               ))}
             </div>
@@ -79,7 +93,7 @@ function run(raw) {
       return [
         {
           type: "out",
-          body: `${profile.name}. ${profile.role} in Lahore with 3+ years of client work in Next.js, React, Node and Convex. Available for freelance projects.`,
+          body: "Asharib Hashmi. Full-stack developer in Lahore and final-year software engineering student. I build client sites and my own product, Moxel.",
         },
       ];
     case "projects":
@@ -89,14 +103,14 @@ function run(raw) {
           type: "out",
           body: (
             <div className="space-y-0.5">
-              {projects.map((p, i) => (
-                <div key={p.slug} className="grid grid-cols-[1.5rem_8rem_1fr] gap-x-2">
-                  <span className="text-[var(--term-muted)]">{i + 1}</span>
-                  <span>{p.title}</span>
-                  <span className="truncate text-[var(--term-muted)]">{p.kind}</span>
+              {PROJECTS.map((p, i) => (
+                <div key={p.slug} className="grid grid-cols-[1.5rem_8.5rem_1fr] gap-x-2">
+                  <span className="text-code-muted">{i + 1}</span>
+                  <span className="truncate">{p.title}</span>
+                  <span className="truncate text-code-muted">{p.kind}</span>
                 </div>
               ))}
-              <div className="pt-1 text-[var(--term-muted)]">
+              <div className="pt-1 text-code-muted">
                 Run <Cmd>open 1</Cmd> to visit one.
               </div>
             </div>
@@ -110,12 +124,15 @@ function run(raw) {
           {
             type: "err",
             body: arg
-              ? `No project matches "${arg}". Run projects to see the list.`
-              : "Which one? Try open 1 or open todin.",
+              ? `Nothing matches "${arg}". Run projects to see the list.`
+              : "Which one? Try open 1 or open sprocket.",
           },
         ];
       }
-      window.open(p.link, "_blank", "noopener,noreferrer");
+      if (!p.href) {
+        return [{ type: "out", body: `${p.title} is a private build with no public link.` }];
+      }
+      window.open(p.href, "_blank", "noopener,noreferrer");
       return [{ type: "out", body: `Opening ${p.title} in a new tab.` }];
     }
     case "stack":
@@ -124,10 +141,10 @@ function run(raw) {
           type: "out",
           body: (
             <div className="space-y-0.5">
-              {Object.entries(skills).map(([group, items]) => (
-                <div key={group} className="grid grid-cols-[6rem_1fr] gap-x-3">
-                  <span className="text-[var(--term-muted)]">{group}</span>
-                  <span>{items.join(", ")}</span>
+              {about.stack.map((s) => (
+                <div key={s.group} className="grid grid-cols-[3.5rem_1fr] gap-x-3">
+                  <span className="text-code-muted">{s.group}</span>
+                  <span>{s.items}</span>
                 </div>
               ))}
             </div>
@@ -139,22 +156,30 @@ function run(raw) {
         {
           type: "out",
           body: (
-            <div className="grid grid-cols-[6rem_1fr] gap-x-3">
-              <span className="text-[var(--term-muted)]">email</span>
-              <a className="underline-offset-2 hover:underline" href={`mailto:${profile.email}`}>{profile.email}</a>
-              <span className="text-[var(--term-muted)]">phone</span>
-              <span>{profile.phone}</span>
-              <span className="text-[var(--term-muted)]">github</span>
-              <a className="underline-offset-2 hover:underline" href={profile.github} target="_blank" rel="noreferrer">a5harib</a>
-              <span className="text-[var(--term-muted)]">linkedin</span>
-              <a className="underline-offset-2 hover:underline" href={profile.linkedin} target="_blank" rel="noreferrer">asharib-hashmi</a>
+            <div className="grid grid-cols-[5.5rem_1fr] gap-x-3">
+              <span className="text-code-muted">email</span>
+              <a className={linkClass} href={`mailto:${contact.email}`}>
+                {contact.email}
+              </a>
+              <span className="text-code-muted">phone</span>
+              <a className={linkClass} href={contact.phoneHref}>
+                {contact.phone}
+              </a>
+              <span className="text-code-muted">github</span>
+              <a className={linkClass} href={contact.github} target="_blank" rel="noreferrer">
+                a5harib
+              </a>
+              <span className="text-code-muted">linkedin</span>
+              <a className={linkClass} href={contact.linkedin} target="_blank" rel="noreferrer">
+                asharib-hashmi
+              </a>
             </div>
           ),
         },
       ];
     case "email":
-      navigator.clipboard?.writeText(profile.email).catch(() => {});
-      return [{ type: "out", body: `Copied ${profile.email} to your clipboard.` }];
+      navigator.clipboard?.writeText(contact.email).catch(() => {});
+      return [{ type: "out", body: `Copied ${contact.email} to your clipboard.` }];
     case "hire":
       focusContactForm();
       return [{ type: "out", body: "Taking you to the contact form." }];
@@ -224,36 +249,29 @@ export default function Terminal() {
   return (
     <div>
       <div
-        className="terminal overflow-hidden rounded-lg border font-mono text-[13px] leading-relaxed"
+        className="overflow-hidden rounded-[14px] bg-code font-mono text-[13px] leading-relaxed text-code-ink"
         onClick={() => inputRef.current?.focus({ preventScroll: true })}
       >
-        <div className="flex items-center justify-between border-b border-[var(--term-line)] px-4 py-2.5 text-xs text-[var(--term-muted)]">
+        <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 text-xs text-code-muted">
           <span>asharib@portfolio</span>
           <span>~</span>
         </div>
 
-        <div
-          ref={scrollRef}
-          className="h-72 overflow-y-auto px-4 py-3 sm:h-80"
-          role="log"
-          aria-live="polite"
-        >
+        <div ref={scrollRef} className="h-72 overflow-y-auto px-4 py-3" role="log" aria-live="polite">
           {lines.map((line, i) => (
             <div key={i} className={line.type === "cmd" ? "mt-3 first:mt-0" : "mt-1"}>
               {line.type === "cmd" ? (
                 <span>
-                  <span className="text-[var(--term-accent)]">$</span> {line.body}
+                  <span className="text-code-accent">$</span> {line.body}
                 </span>
               ) : (
-                <div className={line.type === "err" ? "text-[var(--term-error)]" : ""}>
-                  {line.body}
-                </div>
+                <div className={line.type === "err" ? "text-red-300" : ""}>{line.body}</div>
               )}
             </div>
           ))}
 
           <label className="mt-3 flex items-center gap-2">
-            <span className="text-[var(--term-accent)]" aria-hidden>
+            <span className="text-code-accent" aria-hidden>
               $
             </span>
             <span className="sr-only">Terminal command</span>
@@ -265,7 +283,7 @@ export default function Terminal() {
               spellCheck={false}
               autoCapitalize="off"
               autoComplete="off"
-              className="w-full bg-transparent caret-[var(--term-accent)] outline-none placeholder:text-[var(--term-muted)]"
+              className="w-full bg-transparent text-base caret-code-accent outline-none placeholder:text-code-muted sm:text-[13px]"
               placeholder="type a command"
             />
           </label>
@@ -278,7 +296,7 @@ export default function Terminal() {
             key={s}
             type="button"
             onClick={() => execute(s)}
-            className="rounded-lg border border-[var(--line)] px-2.5 py-1 font-mono text-xs text-[var(--muted)] transition-colors hover:border-[var(--fg)] hover:text-[var(--fg)] active:scale-[0.98]"
+            className="rounded-full border border-line px-3 py-1 font-mono text-xs text-muted transition-colors hover:border-ink/40 hover:text-ink active:scale-[0.98]"
           >
             {s}
           </button>

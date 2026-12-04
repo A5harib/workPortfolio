@@ -3,39 +3,45 @@
 import { useState } from "react";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { Check } from "lucide-react";
 
-const field =
-  "w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-[15px] text-[var(--fg)] placeholder:text-[var(--muted)] transition-colors focus:border-[var(--fg)] focus:outline-none";
+const fieldClass =
+  "w-full rounded-[10px] border border-line bg-card px-4 py-3 text-[16px] text-ink placeholder:text-muted transition-colors focus:border-accent focus:outline-none";
 
-export default function ContactForm() {
-  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
+export function ContactForm() {
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [status, setStatus] = useState("idle");
-  const sendContact = useMutation(api.contacts.send);
+  const send = useMutation(api.contacts.send);
 
-  const update = (key) => (e) => setFormData({ ...formData, [key]: e.target.value });
+  const update = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
-  const handleSubmit = async (e) => {
+  async function onSubmit(e) {
     e.preventDefault();
-    setStatus("loading");
+    setStatus("sending");
     try {
-      await sendContact(formData);
-      setStatus("success");
-      setFormData({ name: "", email: "", message: "" });
-    } catch (error) {
-      console.error(error);
+      await send(form);
+      setForm({ name: "", email: "", message: "" });
+      setStatus("sent");
+    } catch (err) {
+      console.error(err);
       setStatus("error");
     }
-  };
+  }
 
-  if (status === "success") {
+  if (status === "sent") {
     return (
-      <div className="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-6">
-        <p className="font-medium">Thanks, your message came through.</p>
-        <p className="mt-1 text-[var(--muted)]">I&apos;ll reply by email.</p>
+      <div className="flex min-h-[22rem] flex-col items-start justify-center rounded-[14px] border border-line bg-card p-8 md:p-10">
+        <span className="mb-6 inline-flex size-11 items-center justify-center rounded-full bg-ink text-on-ink">
+          <Check size={20} strokeWidth={2} />
+        </span>
+        <h3 className="text-2xl font-medium tracking-[-0.03em]">Message sent</h3>
+        <p className="mt-2 max-w-[40ch] text-ink-2">
+          Thanks. It went straight to my inbox, and I will reply by email.
+        </p>
         <button
           type="button"
           onClick={() => setStatus("idle")}
-          className="mt-4 text-sm text-[var(--muted)] underline underline-offset-4 hover:text-[var(--fg)]"
+          className="mt-8 text-[15px] font-medium underline decoration-line underline-offset-[6px] hover:decoration-accent"
         >
           Send another
         </button>
@@ -43,65 +49,75 @@ export default function ContactForm() {
     );
   }
 
+  const sending = status === "sending";
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <div className="flex flex-col gap-2">
-          <label htmlFor="contact-name" className="text-sm font-medium">
+    <form onSubmit={onSubmit} className="grid gap-5">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-2">
+          <label htmlFor="contact-name" className="text-sm font-medium text-ink-2">
             Name
           </label>
           <input
             id="contact-name"
+            name="name"
             required
-            type="text"
             autoComplete="name"
-            className={field}
-            value={formData.name}
+            value={form.name}
             onChange={update("name")}
+            className={fieldClass}
           />
         </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="contact-email" className="text-sm font-medium">
+        <div className="grid gap-2">
+          <label htmlFor="contact-email" className="text-sm font-medium text-ink-2">
             Email
           </label>
           <input
             id="contact-email"
-            required
+            name="email"
             type="email"
+            required
             autoComplete="email"
-            className={field}
-            value={formData.email}
+            value={form.email}
             onChange={update("email")}
+            className={fieldClass}
           />
         </div>
       </div>
-      <div className="flex flex-col gap-2">
-        <label htmlFor="contact-message" className="text-sm font-medium">
-          What are you working on?
+      <div className="grid gap-2">
+        <label htmlFor="contact-message" className="text-sm font-medium text-ink-2">
+          What are you building?
         </label>
         <textarea
           id="contact-message"
+          name="message"
           required
-          rows={5}
-          className={`${field} resize-none`}
-          value={formData.message}
+          rows={6}
+          value={form.message}
           onChange={update("message")}
+          aria-describedby="contact-message-help"
+          className={`${fieldClass} resize-none`}
         />
+        <p id="contact-message-help" className="text-sm text-muted">
+          A few lines on the project, the timeline and any links help.
+        </p>
       </div>
 
       {status === "error" && (
-        <p className="text-sm text-[var(--accent)]" role="alert">
-          That didn&apos;t send. Try again, or email me directly.
+        <p role="alert" className="rounded-[10px] border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-accent-ink">
+          That did not send. Try again, or email me directly.
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={status === "loading"}
-        className="rounded-lg bg-[var(--fg)] px-5 py-2.5 text-sm font-medium text-[var(--bg)] transition-opacity hover:opacity-85 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {status === "loading" ? "Sending..." : "Send message"}
-      </button>
+      <div>
+        <button
+          type="submit"
+          disabled={sending}
+          className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[15px] font-medium text-on-ink transition-transform duration-300 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
+        >
+          {sending ? "Sending..." : "Send message"}
+        </button>
+      </div>
     </form>
   );
 }

@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ConvexClientProvider } from "@/components/ConvexClientProvider";
+import { MotionProvider } from "@/components/MotionProvider";
 
 const geist = Geist({
   subsets: ["latin"],
@@ -13,16 +14,31 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Asharib Hashmi | Full-Stack Developer",
+  title: "Asharib Hashmi, full-stack developer",
   description:
-    "Asharib Hashmi is a full-stack developer in Lahore building fast websites and web apps with Next.js, React and Convex.",
+    "Full-stack developer in Lahore. Client sites, Moxel analytics, and the Rust and Node tools behind them.",
+  openGraph: {
+    title: "Asharib Hashmi, full-stack developer",
+    description:
+      "Client sites, Moxel analytics, and the Rust and Node tools behind them.",
+    type: "website",
+  },
+};
+
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f1f2ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0f0d" },
+  ],
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
-      <body className="antialiased">
-        <ConvexClientProvider>{children}</ConvexClientProvider>
+      <body>
+        <ConvexClientProvider>
+          <MotionProvider>{children}</MotionProvider>
+        </ConvexClientProvider>
       </body>
     </html>
   );
