@@ -1,48 +1,29 @@
 @import "tailwindcss";
 
 /*
-  Tokens. One theme per page, picked from the visitor's system setting.
-  Radius rule: buttons are pills, media and panels are 14px, inputs 10px.
-  Code panels stay dark in both themes.
+  One dark theme. The hero shader, the footage and the code panels all read
+  best on near-black, so the site commits to it instead of flipping.
+  Radius rule: buttons are pills, panels and media 14px, big chapter cards 22px,
+  inputs 10px.
 */
 :root {
-  --bg: #f1f2ef;
-  --surface: #e7e8e4;
-  --card: #f8f8f6;
-  --ink: #141513;
-  --ink-2: #3a3c38;
-  --muted: #5f625b;
-  --line: rgb(20 21 19 / 0.12);
-  --accent: #d9481e;
-  --accent-ink: #b13a12;
-  --on-ink: #f1f2ef;
-  --code: #161715;
-  --code-ink: #e6e7e3;
-  --code-muted: #8f928b;
-  --code-accent: #ff7a4d;
-  --shadow: 20 21 19;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e0f0d;
-    --surface: #171816;
-    --card: #131412;
-    --ink: #ecede9;
-    --ink-2: #c8cac4;
-    --muted: #9a9d95;
-    --line: rgb(236 237 233 / 0.12);
-    --accent: #ff6a3d;
-    --accent-ink: #ff8a63;
-    --on-ink: #0e0f0d;
-    --code: #1b1c1a;
-    --code-ink: #e6e7e3;
-    --code-muted: #8f928b;
-    --code-accent: #ff8a63;
-    --shadow: 0 0 0;
-    color-scheme: dark;
-  }
+  --bg: #0b0b0a;
+  --surface: #121211;
+  --card: #181816;
+  --ink: #eeeee9;
+  --ink-2: #c8c8c1;
+  --muted: #8d8d86;
+  --line: rgb(238 238 233 / 0.1);
+  --line-2: rgb(238 238 233 / 0.18);
+  --accent: #ff5b2e;
+  --accent-ink: #ff7a52;
+  --on-ink: #0b0b0a;
+  --code: #0f0f0e;
+  --code-ink: #e6e6e1;
+  --code-muted: #8d8d86;
+  --code-accent: #ff7a52;
+  --shadow: 0 0 0;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -53,6 +34,7 @@
   --color-ink-2: var(--ink-2);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-line-2: var(--line-2);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-on-ink: var(--on-ink);
@@ -66,6 +48,7 @@
 
   --font-sans: var(--font-geist);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-archivo);
 }
 
 @layer base {
@@ -84,14 +67,14 @@
     background-color: var(--bg);
     color: var(--ink);
     font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
   ::selection {
     background: var(--accent);
-    color: #fff;
+    color: var(--on-ink);
   }
 
   :focus-visible {
@@ -103,7 +86,7 @@
 @layer components {
   .wrap {
     width: 100%;
-    max-width: 1280px;
+    max-width: 1440px;
     margin-inline: auto;
     padding-inline: 1rem;
   }
@@ -120,9 +103,25 @@
     }
   }
 
-  .shot-shadow {
-    box-shadow: 0 1px 0 rgb(var(--shadow) / 0.04),
-      0 24px 48px -28px rgb(var(--shadow) / 0.45);
+  /* Expanded grotesk for headlines. Archivo's width axis does the work. */
+  .display {
+    font-family: var(--font-archivo), var(--font-geist), sans-serif;
+    font-stretch: 118%;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 0.9;
+  }
+
+  .label {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .pixelated {
+    image-rendering: pixelated;
   }
 
   /* Utilities the admin page still uses */
@@ -143,5 +142,21 @@
 
   .border-t-technical {
     border-top: 1px solid var(--line);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.caret {
+  animation: blink 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
   }
 }

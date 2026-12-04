@@ -1,161 +1,136 @@
-import Image from "next/image";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { Hero } from "@/components/Hero";
+import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
+import { DitherField } from "@/components/DitherField";
+import { LahoreClock } from "@/components/Clock";
+import { CommandPalette } from "@/components/CommandPalette";
 import { Reveal } from "@/components/Reveal";
-import { ClientIndex } from "@/components/ClientIndex";
+import { WorkStack } from "@/components/WorkStack";
+import { ClientList } from "@/components/ClientList";
+import { ScrollWords } from "@/components/ScrollWords";
+import { CopyEmail } from "@/components/CopyEmail";
 import { ContactForm } from "@/components/ContactForm";
-import Terminal from "@/components/Terminal";
-import {
-  about,
-  blinked,
-  clients,
-  contact,
-  heroShots,
-  moxel,
-  sprocket,
-  surf,
-  trading,
-  wenote,
-} from "@/lib/work";
-
-function ExtLink({ href, children }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className="group inline-flex items-center gap-1 text-[15px] font-medium text-ink underline decoration-line decoration-1 underline-offset-[6px] transition-colors hover:decoration-accent"
-    >
-      {children}
-      <ArrowUpRight
-        size={15}
-        strokeWidth={2}
-        className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-      />
-    </a>
-  );
-}
-
-function Links({ links }) {
-  return (
-    <div className="flex flex-wrap gap-x-6 gap-y-2">
-      {links.map((l) => (
-        <ExtLink key={l.href} href={l.href}>
-          {l.label}
-        </ExtLink>
-      ))}
-    </div>
-  );
-}
-
-function Shot({ image, alt, sizes, className = "" }) {
-  return (
-    <div className={`overflow-hidden rounded-[14px] border border-line bg-card ${className}`}>
-      <Image src={image} alt={alt} sizes={sizes} placeholder="blur" className="h-auto w-full" />
-    </div>
-  );
-}
-
-function SectionHead({ title, children }) {
-  return (
-    <div className="grid gap-5 md:grid-cols-12 md:items-end">
-      <h2 className="text-[clamp(2rem,4.2vw,3.25rem)] font-semibold leading-[1.02] tracking-[-0.04em] md:col-span-7">
-        {title}
-      </h2>
-      {children && (
-        <p className="max-w-[46ch] text-[17px] leading-relaxed text-muted md:col-span-5">
-          {children}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function ProjectHead({ name, kind }) {
-  return (
-    <div className="mt-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-      <h3 className="text-2xl font-medium tracking-[-0.03em]">{name}</h3>
-      <span className="text-sm text-muted">{kind}</span>
-    </div>
-  );
-}
+import { about, clients, contact, projects, proof } from "@/lib/work";
 
 function Nav() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
-      <div className="wrap flex h-16 items-center justify-between">
-        <a href="#top" className="text-[15px] font-semibold tracking-[-0.02em]">
-          Asharib Hashmi
+    <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-bg/70 backdrop-blur-xl">
+      <div className="wrap flex h-16 items-center justify-between gap-6">
+        <a href="#top" className="flex items-center gap-3">
+          <span className="grid size-8 place-items-center rounded-full bg-ink font-mono text-[11px] font-semibold text-on-ink">
+            AH
+          </span>
+          <span className="hidden text-[15px] font-medium tracking-[-0.01em] sm:inline">
+            Asharib Hashmi
+          </span>
         </a>
-        <nav className="flex items-center gap-7 text-[15px] text-muted">
-          <a href="#work" className="hidden transition-colors hover:text-ink sm:inline">
+
+        <p className="label hidden items-center gap-2 md:flex">
+          <span className="relative flex size-1.5">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70 motion-reduce:hidden" />
+            <span className="relative inline-flex size-1.5 rounded-full bg-accent" />
+          </span>
+          Lahore <LahoreClock /> PKT
+        </p>
+
+        <nav className="flex items-center gap-6 text-[15px] text-muted">
+          <a href="#work" className="hidden transition-colors hover:text-ink lg:inline">
             Work
           </a>
-          <a href="#clients" className="hidden transition-colors hover:text-ink sm:inline">
+          <a href="#clients" className="hidden transition-colors hover:text-ink lg:inline">
             Clients
           </a>
-          <a href="#about" className="hidden transition-colors hover:text-ink sm:inline">
+          <a href="#about" className="hidden transition-colors hover:text-ink lg:inline">
             About
           </a>
-          <a
-            href="#contact"
-            className="rounded-full bg-ink px-4 py-2 text-sm font-medium text-on-ink transition-transform duration-300 hover:-translate-y-px active:scale-[0.98]"
-          >
-            Get in touch
-          </a>
+          <CommandPalette />
         </nav>
       </div>
     </header>
   );
 }
 
-function MoxelSection() {
+function Hero() {
   return (
-    <section id="work" className="wrap border-t border-line py-20 md:py-28">
-      <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
-        <Reveal className="lg:col-span-5">
-          <p className="text-sm text-muted">{moxel.since}</p>
-          <h2 className="mt-3 text-[clamp(3rem,7vw,5.5rem)] font-semibold leading-[0.95] tracking-[-0.05em]">
-            {moxel.name}
-          </h2>
-          <p className="mt-6 max-w-[42ch] text-lg leading-relaxed text-ink-2">{moxel.summary}</p>
-          <div className="mt-8">
-            <Links links={moxel.links} />
-          </div>
+    <section id="top" className="relative isolate flex min-h-[100dvh] flex-col overflow-hidden">
+      <DitherField className="absolute inset-0 -z-20 h-full w-full" />
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,var(--bg)_6%,rgb(11_11_10/0.6)_32%,transparent_60%)] lg:bg-[linear-gradient(to_top,var(--bg)_8%,rgb(11_11_10/0.55)_45%,transparent_75%)]"
+      />
+
+      <p className="label wrap absolute inset-x-0 top-24 hidden justify-end text-right lg:flex">
+        <span className="max-w-[34ch] rounded-[10px] border border-line bg-bg/80 px-3.5 py-2.5 leading-relaxed text-ink-2 backdrop-blur-md">
+          Fig. 1: a fragment shader written for this page. Warped noise, Bayer dithered, follows
+          your cursor.
+        </span>
+      </p>
+
+      <div className="wrap flex flex-1 flex-col justify-end pt-28 pb-12">
+        <Reveal delay={0.05}>
+          <p className="label flex items-center gap-2 text-ink-2">
+            <span className="size-1.5 rounded-full bg-accent" />
+            Open for freelance work
+          </p>
         </Reveal>
-        <Reveal delay={0.1} className="lg:col-span-7">
-          <Shot
-            image={moxel.image}
-            alt={moxel.alt}
-            sizes="(min-width: 1280px) 700px, (min-width: 1024px) 56vw, 92vw"
-            className="shot-shadow"
-          />
-        </Reveal>
+
+        <h1 className="display mt-6 text-[clamp(2.9rem,10.4vw,10.5rem)]">
+          <Reveal as="span" delay={0.1} className="block">
+            Full stack,
+          </Reveal>
+          <Reveal as="span" delay={0.18} className="block">
+            all the way
+          </Reveal>
+          <Reveal as="span" delay={0.26} className="block">
+            down<span className="text-accent">.</span>
+          </Reveal>
+        </h1>
+
+        <div className="mt-10 grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
+          <Reveal delay={0.34} className="lg:col-span-6">
+            <p className="max-w-[50ch] text-lg leading-relaxed text-ink-2">
+              I’m Asharib Hashmi, a developer in Lahore. I build client sites, my own analytics
+              product, a Rust GPU renderer, and the models behind seven paper-trading bots.
+            </p>
+          </Reveal>
+          <Reveal delay={0.42} className="flex flex-wrap gap-3 lg:col-span-6 lg:justify-end">
+            <a
+              href="#contact"
+              className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3.5 text-[15px] font-semibold text-on-ink transition-transform duration-300 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
+            >
+              Start a project
+              <ArrowRight
+                size={17}
+                strokeWidth={2.25}
+                className="transition-transform duration-300 group-hover:translate-x-0.5"
+              />
+            </a>
+            <a
+              href="#work"
+              className="inline-flex items-center gap-2 rounded-full border border-line-2 bg-bg/40 px-6 py-3.5 text-[15px] font-medium text-ink backdrop-blur-sm transition-colors duration-300 hover:border-ink/50 active:scale-[0.98]"
+            >
+              See the work
+              <ArrowDown size={16} strokeWidth={2} />
+            </a>
+          </Reveal>
+        </div>
       </div>
 
-      <div className="mt-16 grid gap-12 lg:grid-cols-12 lg:gap-14">
-        <Reveal className="lg:col-span-5">
-          <pre className="overflow-x-auto rounded-[14px] bg-code p-6 font-mono text-[13px] leading-7 text-code-ink">
-            <code>
-              {moxel.snippet.map((l, i) =>
-                l.kind === "gap" ? (
-                  <br key={i} />
-                ) : (
-                  <span key={i} className="block">
-                    {l.kind === "cmd" && <span className="text-code-accent">$ </span>}
-                    {l.text}
-                  </span>
-                ),
-              )}
-            </code>
-          </pre>
-          <p className="mt-4 max-w-[48ch] text-sm leading-relaxed text-muted">{moxel.snippetNote}</p>
-        </Reveal>
-        <dl className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:col-span-7">
-          {moxel.facts.map((f, i) => (
-            <Reveal key={f.title} delay={0.05 * i} className="border-t border-line pt-5">
-              <dt className="font-medium">{f.title}</dt>
-              <dd className="mt-2 text-[15px] leading-relaxed text-muted">{f.body}</dd>
+      <div className="wrap pb-8">
+        <dl className="grid grid-cols-2 gap-y-6 border-t border-line-2 pt-5 lg:grid-cols-4">
+          {proof.map((p, i) => (
+            <Reveal
+              key={p.value}
+              delay={0.5 + i * 0.06}
+              className="pr-4 lg:px-6 lg:first:pl-0 lg:[&:not(:first-child)]:border-l lg:[&:not(:first-child)]:border-line"
+            >
+              <dt className="sr-only">{p.label}</dt>
+              <dd>
+                <span className="block font-mono text-2xl tracking-tight text-ink sm:text-3xl">
+                  {p.value}
+                </span>
+                <span className="mt-1.5 block max-w-[30ch] text-[13px] leading-snug text-muted">
+                  {p.label}
+                </span>
+              </dd>
             </Reveal>
           ))}
         </dl>
@@ -164,117 +139,19 @@ function MoxelSection() {
   );
 }
 
-function BuildsSection() {
+function WorkSection() {
   return (
-    <section id="builds" className="wrap border-t border-line py-20 md:py-28">
-      <Reveal>
-        <SectionHead title="Other things I built">
-          Tools I needed for my own work, a phone app, a trading experiment and a team project.
-        </SectionHead>
-      </Reveal>
-
-      <div className="mt-14 grid gap-x-8 gap-y-20 md:grid-cols-12">
-        <Reveal as="article" className="md:col-span-7">
-          <Shot
-            image={sprocket.image}
-            alt={sprocket.alt}
-            sizes="(min-width: 1280px) 700px, (min-width: 768px) 56vw, 92vw"
-          />
-          <ProjectHead name={sprocket.name} kind={sprocket.kind} />
-          <p className="mt-3 max-w-[56ch] leading-relaxed text-ink-2">{sprocket.body}</p>
-          <p className="mt-6 flex items-center gap-3 font-mono text-xl tracking-tight">
-            <span className="text-muted">{sprocket.stat.from}</span>
-            <ArrowRight size={18} strokeWidth={2} className="text-accent" aria-label="down to" />
-            <span className="text-ink">{sprocket.stat.to}</span>
+    <section id="work" className="pt-28 md:pt-40">
+      <div className="wrap">
+        <Reveal className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+          <h2 className="display text-[clamp(2.6rem,6.5vw,6rem)]">Selected work</h2>
+          <p className="label pb-2">
+            {String(projects.length).padStart(2, "0")} projects, all built by me
           </p>
-          <p className="mt-2 text-sm text-muted">{sprocket.statNote}</p>
-          <div className="mt-6">
-            <Links links={sprocket.links} />
-          </div>
         </Reveal>
-
-        <Reveal as="article" delay={0.08} className="md:col-span-5">
-          <Shot
-            image={blinked.image}
-            alt={blinked.alt}
-            sizes="(min-width: 1280px) 500px, (min-width: 768px) 40vw, 92vw"
-          />
-          <ProjectHead name={blinked.name} kind={blinked.kind} />
-          <p className="mt-3 leading-relaxed text-ink-2">{blinked.body}</p>
-          <p className="mt-4 font-mono text-[13px] text-muted">{blinked.stack}</p>
-          <div className="mt-6">
-            <Links links={blinked.links} />
-          </div>
-        </Reveal>
-
-        <Reveal
-          as="article"
-          className="grid gap-8 md:col-span-12 md:grid-cols-12 md:items-center md:gap-x-8"
-        >
-          <Shot
-            image={trading.image}
-            alt={trading.alt}
-            sizes="(min-width: 1280px) 700px, (min-width: 768px) 56vw, 92vw"
-            className="md:col-span-7"
-          />
-          <div className="md:col-span-5">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h3 className="text-2xl font-medium tracking-[-0.03em]">{trading.name}</h3>
-              <span className="text-sm text-muted">{trading.kind}</span>
-            </div>
-            <p className="mt-3 leading-relaxed text-ink-2">{trading.body}</p>
-            <dl className="mt-7 grid grid-cols-2 gap-6">
-              {trading.stats.map((s) => (
-                <div key={s.value}>
-                  <dt className="font-mono text-3xl tracking-tight text-ink">{s.value}</dt>
-                  <dd className="mt-2 text-sm leading-snug text-muted">{s.label}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-7 border-l-2 border-accent pl-4 text-[15px] leading-relaxed text-ink-2">
-              {trading.honesty}
-            </p>
-            <p className="mt-5 font-mono text-[13px] text-muted">{trading.stack}</p>
-            <div className="mt-6">
-              <Links links={trading.links} />
-            </div>
-          </div>
-        </Reveal>
-
-        <Reveal as="article" className="md:col-span-5">
-          <pre className="overflow-x-auto rounded-[14px] bg-code p-6 font-mono text-[13px] leading-7 text-code-ink">
-            <code>
-              {surf.transcript.map((l, i) => (
-                <span
-                  key={i}
-                  className={`block ${l.kind === "cmd" && i > 0 ? "mt-3" : ""} ${
-                    l.kind === "out" ? "text-code-muted" : ""
-                  }`}
-                >
-                  {l.kind === "cmd" && <span className="text-code-accent">$ </span>}
-                  {l.text}
-                </span>
-              ))}
-            </code>
-          </pre>
-          <ProjectHead name={surf.name} kind={surf.kind} />
-          <p className="mt-3 leading-relaxed text-ink-2">{surf.body}</p>
-          <p className="mt-4 font-mono text-[13px] text-muted">{surf.stack}</p>
-        </Reveal>
-
-        <Reveal as="article" delay={0.08} className="md:col-span-7">
-          <Shot
-            image={wenote.image}
-            alt={wenote.alt}
-            sizes="(min-width: 1280px) 700px, (min-width: 768px) 56vw, 92vw"
-          />
-          <ProjectHead name={wenote.name} kind={wenote.kind} />
-          <p className="mt-3 max-w-[60ch] leading-relaxed text-ink-2">{wenote.body}</p>
-          <p className="mt-4 font-mono text-[13px] text-muted">{wenote.stack}</p>
-          <div className="mt-6">
-            <Links links={wenote.links} />
-          </div>
-        </Reveal>
+        <div className="mt-8 lg:mt-0">
+          <WorkStack projects={projects} />
+        </div>
       </div>
     </section>
   );
@@ -282,56 +159,65 @@ function BuildsSection() {
 
 function ClientsSection() {
   return (
-    <section id="clients" className="wrap border-t border-line py-20 md:py-28">
-      <Reveal>
-        <SectionHead title="Client work">
+    <section id="clients" className="wrap pt-28 pb-28 md:pt-44 md:pb-40">
+      <Reveal className="grid grid-cols-1 items-end gap-6 pb-10 lg:grid-cols-12">
+        <h2 className="display text-[clamp(2.6rem,6.5vw,6rem)] lg:col-span-8">Client work</h2>
+        <p className="max-w-[42ch] text-[17px] leading-relaxed text-muted lg:col-span-4">
           Sites and web apps for businesses, from a Dubai brokerage to a Toronto rental company.
-        </SectionHead>
+          <span className="hidden lg:inline"> Hover a row to see it.</span>
+        </p>
       </Reveal>
-      <div className="mt-14">
-        <ClientIndex clients={clients} />
-      </div>
+      <ClientList clients={clients} />
     </section>
   );
 }
 
 function AboutSection() {
   return (
-    <section id="about" className="wrap border-t border-line py-20 md:py-28">
-      <div className="grid gap-14 lg:grid-cols-12 lg:gap-14">
-        <Reveal className="lg:col-span-7">
-          <h2 className="max-w-[22ch] text-[clamp(1.75rem,3.4vw,2.6rem)] font-semibold leading-[1.1] tracking-[-0.035em]">
-            I’m Asharib, a final-year software engineering student and freelance developer in
-            Lahore.
-          </h2>
-          <div className="mt-7 max-w-[58ch] space-y-4 text-[17px] leading-relaxed text-ink-2">
-            <p>
-              I take projects from the first wireframe to the deployed site: the data model, the
-              backend, the pages, and the admin tools the client uses after launch.
-            </p>
-            <p>
-              Outside client work I build my own things. Moxel takes most of my time. Sprocket
-              and surf started as tools I needed: one renders short videos, the other drives a
-              browser for AI agents.
-            </p>
-          </div>
-          <dl className="mt-10 grid gap-6 border-t border-line pt-8 sm:grid-cols-[8rem_1fr]">
-            <dt className="text-sm text-muted">Education</dt>
-            <dd className="-mt-5 sm:mt-0">{about.education}</dd>
+    <section id="about" className="wrap border-t border-line py-28 md:py-40">
+      <p className="label">About</p>
+      <ScrollWords
+        text={about.statement}
+        className="mt-8 max-w-[34ch] text-[clamp(1.8rem,3.7vw,3.5rem)] leading-[1.1] font-medium tracking-[-0.035em]"
+      />
+
+      <div className="mt-20 grid grid-cols-1 gap-12 border-t border-line pt-10 md:grid-cols-12">
+        <Reveal className="md:col-span-4">
+          <p className="label">Education</p>
+          <p className="mt-4 max-w-[28ch] text-[17px] leading-relaxed">{about.education}</p>
+          <p className="mt-2 text-sm text-muted">Final year</p>
+        </Reveal>
+        <Reveal delay={0.06} className="md:col-span-5">
+          <p className="label">Stack</p>
+          <dl className="mt-4 space-y-3">
             {about.stack.map((s) => (
-              <div key={s.group} className="contents">
-                <dt className="text-sm text-muted">{s.group}</dt>
-                <dd className="-mt-5 sm:mt-0">{s.items}</dd>
+              <div key={s.group} className="grid grid-cols-[4rem_1fr] gap-3">
+                <dt className="font-mono text-[13px] leading-7 text-muted">{s.group}</dt>
+                <dd className="text-[17px] leading-7">{s.items}</dd>
               </div>
             ))}
           </dl>
         </Reveal>
-
-        <Reveal delay={0.1} className="lg:col-span-5">
-          <p className="mb-4 text-sm text-muted">
-            Or look around from here. Every command works.
-          </p>
-          <Terminal />
+        <Reveal delay={0.12} className="md:col-span-3">
+          <p className="label">Elsewhere</p>
+          <ul className="mt-4 space-y-3 text-[17px]">
+            {[
+              { label: "GitHub", href: contact.github },
+              { label: "LinkedIn", href: contact.linkedin },
+            ].map((l) => (
+              <li key={l.label}>
+                <a
+                  href={l.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group inline-flex items-center gap-1 underline decoration-line-2 underline-offset-[6px] transition-colors hover:decoration-accent"
+                >
+                  {l.label}
+                  <ArrowUpRight size={15} strokeWidth={2} />
+                </a>
+              </li>
+            ))}
+          </ul>
         </Reveal>
       </div>
     </section>
@@ -339,41 +225,34 @@ function AboutSection() {
 }
 
 function ContactSection() {
-  const rows = [
-    { label: "Email", value: contact.email, href: `mailto:${contact.email}` },
-    { label: "Phone and WhatsApp", value: contact.phone, href: contact.phoneHref },
-    { label: "GitHub", value: "a5harib", href: contact.github, external: true },
-    { label: "LinkedIn", value: "asharib-hashmi", href: contact.linkedin, external: true },
-  ];
-
   return (
-    <section id="contact" className="wrap pb-20 md:pb-28">
-      <div className="grid gap-12 rounded-[14px] bg-surface p-6 sm:p-10 lg:grid-cols-12 lg:gap-14 lg:p-14">
-        <Reveal className="lg:col-span-5">
-          <h2 className="text-[clamp(2rem,4.2vw,3.25rem)] font-semibold leading-[1.02] tracking-[-0.04em]">
-            Have a project in mind?
-          </h2>
-          <p className="mt-5 max-w-[40ch] text-[17px] leading-relaxed text-ink-2">
-            Tell me what you’re building. I read every message and reply by email.
-          </p>
-          <dl className="mt-10 space-y-5">
-            {rows.map((r) => (
-              <div key={r.label}>
-                <dt className="text-sm text-muted">{r.label}</dt>
-                <dd className="mt-1">
-                  <a
-                    href={r.href}
-                    {...(r.external ? { target: "_blank", rel: "noreferrer" } : {})}
-                    className="break-all text-[17px] underline decoration-line underline-offset-[6px] transition-colors hover:decoration-accent"
-                  >
-                    {r.value}
-                  </a>
-                </dd>
-              </div>
-            ))}
-          </dl>
+    <section id="contact" className="wrap pb-24">
+      <div className="grid grid-cols-1 gap-14 rounded-[22px] border border-line bg-surface p-6 sm:p-10 lg:grid-cols-12 lg:gap-16 lg:p-16">
+        <Reveal className="flex flex-col justify-between gap-12 lg:col-span-6">
+          <div>
+            <p className="label">Contact</p>
+            <h2 className="display mt-6 text-[clamp(3rem,6.4vw,6.25rem)]">
+              Got a<br />
+              project<span className="text-accent">?</span>
+            </h2>
+            <p className="mt-6 max-w-[40ch] text-lg leading-relaxed text-ink-2">
+              Tell me what you’re building. I read every message and reply by email.
+            </p>
+          </div>
+          <div className="space-y-6">
+            <CopyEmail email={contact.email} />
+            <p className="text-muted">
+              Or call{" "}
+              <a
+                href={contact.phoneHref}
+                className="text-ink-2 underline decoration-line-2 underline-offset-[6px] hover:decoration-accent"
+              >
+                {contact.phone}
+              </a>
+            </p>
+          </div>
         </Reveal>
-        <Reveal delay={0.1} className="lg:col-span-7">
+        <Reveal delay={0.1} className="lg:col-span-6">
           <ContactForm />
         </Reveal>
       </div>
@@ -383,30 +262,36 @@ function ContactSection() {
 
 function Footer() {
   return (
-    <footer className="border-t border-line">
-      <div className="wrap flex items-center justify-between py-8 text-sm text-muted">
+    <footer className="overflow-hidden border-t border-line">
+      <div className="wrap flex flex-col gap-3 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
         <p>© 2026 Asharib Hashmi</p>
+        <p>Built with Next.js 16 and Convex. The hero is a WebGL shader.</p>
         <a href="#top" className="transition-colors hover:text-ink">
           Back to top
         </a>
       </div>
+      <p
+        aria-hidden
+        className="display -mb-[3vw] text-center text-[17.5vw] whitespace-nowrap text-card select-none"
+      >
+        ASHARIB
+      </p>
     </footer>
   );
 }
 
 export default function Home() {
   return (
-    <div id="top">
+    <>
       <Nav />
       <main>
-        <Hero shots={heroShots} />
-        <MoxelSection />
-        <BuildsSection />
+        <Hero />
+        <WorkSection />
         <ClientsSection />
         <AboutSection />
         <ContactSection />
       </main>
       <Footer />
-    </div>
+    </>
   );
 }

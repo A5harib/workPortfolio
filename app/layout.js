@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ConvexClientProvider } from "@/components/ConvexClientProvider";
 import { MotionProvider } from "@/components/MotionProvider";
@@ -13,28 +13,35 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
 });
 
+const archivo = Archivo({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-archivo",
+});
+
 export const metadata = {
   title: "Asharib Hashmi, full-stack developer",
   description:
-    "Full-stack developer in Lahore. Client sites, Moxel analytics, and the Rust and Node tools behind them.",
+    "Full-stack developer in Lahore. Client sites, the Moxel analytics product, a Rust GPU renderer and forecasting bots.",
   openGraph: {
     title: "Asharib Hashmi, full-stack developer",
     description:
-      "Client sites, Moxel analytics, and the Rust and Node tools behind them.",
+      "Client sites, the Moxel analytics product, a Rust GPU renderer and forecasting bots.",
     type: "website",
   },
 };
 
 export const viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f1f2ef" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e0f0d" },
-  ],
+  themeColor: "#0b0b0a",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
+    <html
+      lang="en"
+      className={`${geist.variable} ${geistMono.variable} ${archivo.variable}`}
+    >
       <body>
         <ConvexClientProvider>
           <MotionProvider>{children}</MotionProvider>

@@ -31,7 +31,7 @@ export function ContactForm() {
   if (status === "sent") {
     return (
       <div className="flex min-h-[22rem] flex-col items-start justify-center rounded-[14px] border border-line bg-card p-8 md:p-10">
-        <span className="mb-6 inline-flex size-11 items-center justify-center rounded-full bg-ink text-on-ink">
+        <span className="mb-6 inline-flex size-11 items-center justify-center rounded-full bg-accent text-on-ink">
           <Check size={20} strokeWidth={2} />
         </span>
         <h3 className="text-2xl font-medium tracking-[-0.03em]">Message sent</h3>
@@ -113,7 +113,7 @@ export function ContactForm() {
         <button
           type="submit"
           disabled={sending}
-          className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[15px] font-medium text-on-ink transition-transform duration-300 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 text-[15px] font-semibold text-on-ink transition-transform duration-300 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
         >
           {sending ? "Sending..." : "Send message"}
         </button>
